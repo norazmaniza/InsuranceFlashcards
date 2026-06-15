@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Economics & Insurance Flashcards</title>
+    <style>
+        :root {
+            --primary-color: #0891b2;
+            --primary-hover: #0e7490;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 580px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        /* Flashcard Wrapper for 3D Context */
+        .flashcard-wrapper {
+            width: 100%;
+            height: 340px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        /* The actual flipping card container */
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            border-radius: 16px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Card Faces */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            background-color: var(--card-bg);
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-label {
+            position: absolute;
+            top: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            background-color: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .card-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--text-main);
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
+        /* Back face styling */
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #fafafa;
+            border-left: 6px solid var(--primary-color);
+        }
+
+        .card-back .card-text {
+            color: var(--text-main);
+            font-weight: 400;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Controls Section */
+        .controls-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-controls {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid #cbd5e1;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Keyboard shortcuts info */
+        .shortcuts {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .key {
+            background: #e2e8f0;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.4rem;
+            }
+            .flashcard-wrapper {
+                height: 360px;
+            }
+            .card-text {
+                font-size: 1.2rem;
+            }
+            .card-back .card-text {
+                font-size: 1.05rem;
+            }
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+            .shortcuts {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Healthcare Economics & Insurance</h1>
+        </header>
+
+        <div class="flashcard-wrapper" id="cardWrapper" onclick="flipCard()">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                    <span class="card-label">Term</span>
+                    <p class="card-text" id="questionText">Loading...</p>
+                    <span class="hint-text">Click card to reveal definition</span>
+                </div>
+                <div class="card-face card-back">
+                    <span class="card-label">Definition</span>
+                    <p class="card-text" id="answerText">Loading...</p>
+                    <span class="hint-text">Click card to see term</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-container">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="nav-controls">
+                <button class="btn" id="prevBtn" onclick="prevCard()" disabled>
+                    &larr; Previous
+                </button>
+                <span class="progress-text" id="progressText">Loading...</span>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextCard()">
+                    Next &rarr;
+                </button>
+            </div>
+        </div>
+
+        <div class="shortcuts">
+            Tip: Press <span class="key">Space</span> to flip, <span class="key">&larr;</span> for previous, <span class="key">&rarr;</span> for next.
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                "question": "Risk Aversion",
+                "answer": "The dominant population attitude where individuals prefer a certain small loss (premium) over the risk of a large uncertain loss; driven by diminishing marginal utility of income."
+            },
+            {
+                "question": "Indemnity Insurance",
+                "answer": "A traditional contract where premiums are based on expected loss and are designed to protect assets like income or property."
+            },
+            {
+                "question": "Experience Rating",
+                "answer": "A method where premiums are based on the historical medical spending of a specific group."
+            },
+            {
+                "question": "Community Rating",
+                "answer": "A system where every individual in a group or geographic area pays the same premium regardless of health status."
+            },
+            {
+                "question": "Social Insurance",
+                "answer": "Programs like Medicare and Medicaid where premiums are based on ability to pay (income) and are heavily subsidized."
+            },
+            {
+                "question": "Moral Hazard",
+                "answer": "The tendency for insurance coverage to increase the likelihood and amount of medical services consumed because the patient is insulated from the cost."
+            },
+            {
+                "question": "Adverse Selection",
+                "answer": "When sicker individuals are more likely to purchase comprehensive insurance than healthy ones, potentially leading to a \"death spiral\" of rising premiums."
+            },
+            {
+                "question": "HMO (Health Maintenance Organization)",
+                "answer": "A managed care plan that provides a wide range of services for a fixed price, often requiring a gatekeeper for specialty care."
+            },
+            {
+                "question": "PPO (Preferred Provider Organization)",
+                "answer": "A plan that uses a network of providers; patients pay less when using \"preferred\" providers but have more choice than an HMO."
+            },
+            {
+                "question": "CDHP (Consumer-Directed Health Plan)",
+                "answer": "A high-deductible plan typically paired with an HSA to encourage patients to be more price-sensitive consumers."
+            },
+            {
+                "question": "HSA (Health Savings Account)",
+                "answer": "A tax-advantaged account used with CDHPs to pay for routine care, giving the individual control over spending."
+            },
+            {
+                "question": "Selective Contracting",
+                "answer": "A strategy where managed care plans limit their network to providers who agree to specific standards and fee schedules."
+            },
+            {
+                "question": "Utilization Management",
+                "answer": "Techniques such as prior authorization and case management used to monitor and control the use of medical services."
+            },
+            {
+                "question": "Capitation",
+                "answer": "A payment model where providers receive a fixed monthly fee per patient to cover all necessary care, shifting financial risk to the provider."
+            },
+            {
+                "question": "ACO (Accountable Care Organization)",
+                "answer": "An integrated group of providers that assumes responsibility for the quality and cost of care for a specific patient population."
+            },
+            {
+                "question": "EMTALA",
+                "answer": "The Emergency Medical Treatment and Active Labor Act, which requires hospitals to stabilize anyone in an emergency regardless of their ability to pay."
+            }
+        ];
+
+        let currentIndex = 0;
+
+        const flashcardEl = document.getElementById('flashcard');
+        const questionTextEl = document.getElementById('questionText');
+        const answerTextEl = document.getElementById('answerText');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressTextEl = document.getElementById('progressText');
+        const progressBarEl = document.getElementById('progressBar');
+
+        function updateCard() {
+            if (flashcardEl.classList.contains('flipped')) {
+                flashcardEl.classList.remove('flipped');
+                setTimeout(renderContent, 200);
+            } else {
+                renderContent();
+            }
+        }
+
+        function renderContent() {
+            if (flashcards.length === 0) return;
+            
+            const currentCard = flashcards[currentIndex];
+            questionTextEl.textContent = currentCard.question;
+            answerTextEl.textContent = currentCard.answer;
+            
+            progressTextEl.textContent = `Card ${currentIndex + 1} of ${flashcards.length}`;
+            progressBarEl.style.width = `${((currentIndex + 1) / flashcards.length) * 100}%`;
+            
+            prevBtn.disabled = currentIndex === 0;
+            
+            if (currentIndex === flashcards.length - 1) {
+                nextBtn.textContent = "Restart ↺";
+            } else {
+                nextBtn.textContent = "Next →";
+            }
+        }
+
+        function flipCard() {
+            flashcardEl.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < flashcards.length - 1) {
+                currentIndex++;
+            } else {
+                currentIndex = 0;
+            }
+            updateCard();
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+
+        renderContent();
+    </script>
+</body>
+</html>
